@@ -1,4 +1,18 @@
-.PHONY: check lint
+.PHONY: dev build test check lint
+
+# Serves the demo page at http://localhost:8000.
+dev:
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+
+# Rebuilds the library and the page's WebAssembly module.
+build:
+	cargo build --release --workspace
+	cargo build --release -p qkx-wasm --target wasm32-unknown-unknown
+	cp target/wasm32-unknown-unknown/release/qkx_wasm.wasm web/qkx.wasm
+
+# The tests alone.
+test:
+	cargo test --workspace
 
 check:
 	cargo build --workspace
