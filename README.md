@@ -1,4 +1,4 @@
-# Quantum key exchange
+# quantum-key-exchange
 
 BB84 quantum key distribution simulated in Rust: sifting, Cascade error correction and privacy amplification. What it does not model: [docs/limits.md](docs/limits.md).
 
