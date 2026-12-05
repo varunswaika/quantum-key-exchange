@@ -25,13 +25,26 @@
   font-family: var(--font);
 }
 
-.controls button {
-  flex: 0 0 auto;
-  min-width: 4.5rem;
+/* Four keys fit one line on a phone. */
+.controls {
+  gap: var(--space-2);
 }
 
-.controls .eve {
-  flex: 0 1 14rem;
+.controls .px-key {
+  padding-inline: var(--space-2);
+}
+
+/* The eavesdropper: its label and menu on one line, under the keys. */
+.eve {
+  display: flex;
+  flex: 0 1 22rem;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.eve select {
+  flex: 1;
 }
 
 .status {
@@ -60,7 +73,7 @@
 .strip td.wrong {
   color: var(--danger);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--site-underline-width);
 }
 
 /* The latest photon: a pale band of the rule colour (text on it still meets AA), and its row says "latest". */
@@ -96,7 +109,7 @@
 .keys .wrong {
   color: var(--danger);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--site-underline-width);
 }
 
 .chain {
@@ -140,7 +153,7 @@
 }
 
 .swatch.line {
-  height: 2px;
+  height: var(--site-rule-width);
   width: 1rem;
 }
 
@@ -148,7 +161,7 @@
   height: 0;
   width: 1rem;
   background: none;
-  border-top: 2px dashed currentColor;
+  border-top: var(--site-rule-width) dashed currentColor;
   border-radius: 0;
 }
 
@@ -160,6 +173,7 @@ details {
 summary {
   cursor: pointer;
   color: var(--muted);
+  font-family: var(--site-font-pixel);
 }
 
 details.panel > summary {

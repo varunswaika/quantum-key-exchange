@@ -6,12 +6,18 @@
     <title>BB84, photon by photon</title>
     <meta
       name="description"
-      content="Watch simulated photons carry a key from Alice to Bob, with and without an eavesdropper."
+      content="Watch simulated photons carry a secret key from Alice to Bob, with and without an eavesdropper."
     />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fffbf0" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' stroke='%23211f1c' stroke-width='1.5' fill='none'/%3E%3Cpath d='M4.5 11.5l7-7' stroke='%23211f1c' stroke-width='1.5'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' stroke='%233b2a1a' stroke-width='1.5' fill='none'/%3E%3Cpath d='M4.5 11.5l7-7' stroke='%233b2a1a' stroke-width='1.5'/%3E%3C/svg%3E"
     />
+    <meta name="project" content="quantum-key-exchange" />
+    <meta name="project-title" content="Quantum key exchange" />
+    <link rel="stylesheet" href="https://varunswaika.github.io/varun-ui/shell/shell.css" />
+    <script type="module" src="https://varunswaika.github.io/varun-ui/shell/shell.js"></script>
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="app.css" />
   </head>
@@ -22,10 +28,8 @@
     </header>
     <main id="main">
       <p class="lede">
-        BB84 is a way for Alice and Bob to agree a secret key by sending single particles of light, photons. Each photon
-        carries one bit, 0 or 1, set one of two ways called bases: + (upright or flat) or x (diagonal). Bob measures each
-        photon in a basis he picks at random and they keep only the bits where his basis matched hers. Press Play to send
-        the 24 example photons one after another.
+        BB84 lets Alice and Bob agree a secret key over single photons: each carries one bit, sent in the + or x basis,
+        and they keep only the bits Bob read in the same basis.
       </p>
 
       <section class="panel" aria-labelledby="h-line">
@@ -36,10 +40,12 @@
           </svg>
         </div>
         <div class="row controls">
-          <button id="play" type="button" class="primary">Play</button>
-          <button id="step" type="button">Send one photon</button>
-          <button id="back" type="button">Back one</button>
-          <button id="all" type="button">Send all 24</button>
+          <button id="restart" type="button" class="px-key pk-btn pk-btn-secondary">Restart</button>
+          <button id="back" type="button" class="px-key pk-btn pk-btn-secondary">Back</button>
+          <button id="play" type="button" class="px-key pk-btn">Play</button>
+          <button id="step" type="button" class="px-key pk-btn pk-btn-secondary">Next</button>
+        </div>
+        <div class="row">
           <label class="field eve" for="eve">
             Eavesdropper
             <select id="eve">
@@ -54,17 +60,19 @@
       </section>
 
       <section class="panel" aria-labelledby="h-strip">
-        <h2 id="h-strip">Each photon so far</h2>
+        <h2 id="h-strip">Each photon</h2>
         <ul class="legend" id="strip-note">
-          <li><span class="glyph">&ndash; |</span>bit 0, 1 sent the + way</li>
-          <li><span class="glyph">/ \</span>bit 0, 1 sent the x way</li>
-          <li>Kept: only where Bob's basis matches Alice's</li>
+          <li><span class="glyph">&ndash; |</span>0 and 1 in the + basis</li>
+          <li><span class="glyph">/ \</span>0 and 1 in the x basis</li>
+          <li>Kept where Bob's basis matches Alice's</li>
         </ul>
-        <table class="strip" id="strip" aria-describedby="strip-note"></table>
+        <div class="scroll-x">
+          <table class="strip" id="strip" aria-describedby="strip-note"></table>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="h-sifted">
-        <h2 id="h-sifted">The key they keep so far</h2>
+        <h2 id="h-sifted">The key they keep</h2>
         <dl class="keys">
           <dt>Alice</dt>
           <dd id="alice-key"></dd>
@@ -75,7 +83,7 @@
       </section>
 
       <details class="panel">
-        <summary>More settings: how often Eve listens, noise on the line, number of photons and the seed</summary>
+        <summary>Settings: Eve, line noise, photons and seed</summary>
         <div class="settings">
           <label class="field" for="fraction">
             <span>Eve listens to <output id="fraction-out" for="fraction">100%</output> of photons</span>
@@ -97,21 +105,18 @@
             Seed (a number that fixes the random choices)
             <input id="seed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric" />
           </label>
-          <button id="reseed" type="button">New random photons</button>
+          <button id="reseed" type="button" class="px-key pk-btn pk-btn-secondary">New random photons</button>
         </div>
-        <p class="note">The settings are kept in the address, so a link reproduces the page.</p>
       </details>
 
       <details class="panel">
-        <summary>The whole exchange: from thousands of photons to a secret key</summary>
-        <p class="note">
-          The 24 photons above are the start of a longer exchange. Here the same settings are run to the end in one go.
-        </p>
+        <summary>The whole exchange, to the final key</summary>
+        <p class="note">The 24 photons above start it; here every photon is sent.</p>
         <ol class="chain" id="chain"></ol>
       </details>
 
       <details class="panel">
-        <summary>With and without an eavesdropper: the same line, side by side in a table</summary>
+        <summary>With and without Eve</summary>
         <div class="scroll-x">
           <table>
             <thead>
@@ -129,14 +134,13 @@
           </table>
         </div>
         <p class="note">
-          Eve knew: the share of kept bits she measured in Alice's basis, before the key is shortened to hide them. Only
-          a simulation can count this. An eavesdropper who always uses one basis shows up as errors in the other basis
-          only.
+          Eve knew: the share of kept bits she measured in Alice's basis, before the key is shortened to hide them. An
+          eavesdropper who always uses one basis shows up as errors in the other basis only.
         </p>
       </details>
 
       <details class="panel">
-        <summary>How many secret bits each photon gives as the line gets noisier</summary>
+        <summary>Secret bits per photon as the line gets noisier</summary>
         <div class="chart-wrap">
           <svg id="rate" role="img" aria-labelledby="rate-title">
             <title id="rate-title">Secret bits per photon as the line noise grows</title>
@@ -156,18 +160,14 @@
           </div>
         </details>
         <p class="note">
-          Each point is one whole exchange with the chosen number of photons, with the error limit switched off so the
-          rate falls to zero by itself. The ideal curve is 0.375 (1 &minus; 2h(e)), where e is the share of bits wrong
-          and h is the binary entropy, the information in a coin that lands one way with chance e: comparing bases and
-          checking a sample keep 0.375 of the photons, and 1 &minus; 2h(e) is what is left after perfect error
-          correction and hiding what Eve could know.
+          Each point is one whole exchange, with the error limit off so the rate falls to zero by itself. The ideal is
+          0.375 (1 &minus; 2h(e)), where e is the share of bits wrong and h the binary entropy: comparing bases and
+          checking a sample keep 0.375 of the photons, and 1 &minus; 2h(e) is left after perfect error correction and
+          hiding what Eve could know.
         </p>
       </details>
     </main>
-    <footer class="site-footer">
-      Computed by the same Rust code as the command line tool, compiled to WebAssembly. The photons are simulated: this
-      shows the protocol, not the physics of a real link.
-    </footer>
+    <footer class="site-footer">The photons are simulated: this shows the protocol, not the physics of a real link.</footer>
     <script type="module" src="app.js"></script>
   </body>
 </html>

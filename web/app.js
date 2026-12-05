@@ -83,7 +83,7 @@ function fit(svg, min, max, height) {
   svg.setAttribute("height", height);
   return width;
 }
-const Y = 62;
+const Y = 50;
 
 function station(svg, x, name, colour) {
   svg.append(
@@ -92,10 +92,9 @@ function station(svg, x, name, colour) {
       y: Y - 22,
       width: 68,
       height: 44,
-      rx: 2,
       fill: colours.bg,
       stroke: colour,
-      "stroke-width": 1.5,
+      "stroke-width": 2,
     }),
     element(
       "text",
@@ -127,7 +126,7 @@ function photonMark(x, basis, bit, colour) {
 function drawLine(progress) {
   const svg = $("line");
   clear(svg);
-  const width = fit(svg, 260, 720, 148);
+  const width = fit(svg, 260, 900, 116);
   STATION.alice = 40;
   STATION.bob = width - 40;
   STATION.eve = width / 2;
@@ -142,8 +141,8 @@ function drawLine(progress) {
       "stroke-width": 2,
     }),
   );
-  station(svg, STATION.alice, "Alice", colours.accent);
-  station(svg, STATION.bob, "Bob", colours.accent);
+  station(svg, STATION.alice, "Alice", colours.ink);
+  station(svg, STATION.bob, "Bob", colours.ink);
   if (eveOn) station(svg, STATION.eve, "Eve", colours.change);
   const fibreEnd = eveOn ? STATION.eve - 34 : STATION.bob - 34;
   svg.append(
@@ -173,20 +172,7 @@ function drawLine(progress) {
       ),
     );
   if (revealed === 0 && progress === null) {
-    caption(STATION.eve, "Nothing has run yet.");
-    svg.append(
-      element(
-        "text",
-        {
-          x: STATION.eve,
-          y: Y + 78,
-          "text-anchor": "middle",
-          fill: colours.muted,
-          "font-size": 17,
-        },
-        `${run.records.length} photons wait at Alice.`,
-      ),
-    );
+    caption(STATION.eve, `${run.records.length} photons wait at Alice.`);
   }
   if (p) {
     caption(STATION.alice - 34, `sends ${p.aliceBit} in ${basisName(p.aliceBasis)}`, "start");
@@ -230,8 +216,10 @@ function keptText(p) {
 function drawStrip() {
   const table = $("strip");
   table.replaceChildren();
+  // The latest photon is marked only mid-run; at the end every photon has been sent.
+  const latest = revealed < run.records.length ? revealed - 1 : -1;
   const columns = [
-    ["Photon", (_, i) => (i === revealed - 1 ? `${i + 1}, latest` : String(i + 1))],
+    ["Photon", (_, i) => (i === latest ? `${i + 1}, latest` : String(i + 1))],
     ["Alice sends", (p) => `${p.aliceBit} as ${glyph(p.aliceBasis, p.aliceBit)}`],
   ];
   if (state.eve !== 0) {
@@ -262,7 +250,7 @@ function drawStrip() {
   run.records.slice(0, revealed).forEach((flags, i) => {
     const p = photon(flags);
     const tr = document.createElement("tr");
-    if (i === revealed - 1) tr.className = "current";
+    if (i === latest) tr.className = "current";
     for (const [, value] of columns) {
       const td = document.createElement("td");
       td.textContent = String(value(p, i));
@@ -305,9 +293,9 @@ function drawSifted() {
   }
   $("sifted-note").textContent =
     revealed === 0
-      ? "Nothing sent yet, so nothing kept. Over a whole exchange about half the photons are kept. Alice and Bob tell each other only which basis they used, never the bits."
-      : `${kept.length} of ${revealed} photons kept so far, ${errors} wrong${errors ? " (underlined)" : ""}. ` +
-        "Over a whole exchange about half are kept. Alice and Bob tell each other only which basis they used, never the bits.";
+      ? "Nothing sent yet, so nothing kept."
+      : `${kept.length} of ${revealed} photons kept, ${errors} wrong${errors ? " (underlined)" : ""}. ` +
+        "Alice and Bob tell each other only which basis they used, never the bits.";
 }
 
 function describePhoton(i) {
@@ -316,7 +304,7 @@ function describePhoton(i) {
       state.eve === 0
         ? "No one is listening on the line."
         : `${EVE_NAMES[state.eve]} is listening on the line.`;
-    return `Nothing has run yet. Alice has ${run.records.length} photons ready. ${who} Press Play to send them one after another, or Send one photon to go one at a time.`;
+    return `Alice has ${run.records.length} photons ready. ${who}`;
   }
   const p = photon(run.records[i]);
   let text = `Photon ${i + 1}: Alice sends ${p.aliceBit} in the ${basisName(p.aliceBasis)} basis (${glyph(p.aliceBasis, p.aliceBit)}). `;
@@ -570,11 +558,9 @@ function drawPlayback(progress = null) {
   drawStrip();
   drawSifted();
   $("status").textContent = describePhoton(progress === null ? revealed - 1 : revealed);
+  $("restart").setAttribute("aria-disabled", String(revealed === 0 && !playing));
   $("back").setAttribute("aria-disabled", String(revealed === 0));
-  const done = revealed >= run.records.length;
-  $("step").setAttribute("aria-disabled", String(done));
-  $("all").setAttribute("aria-disabled", String(done));
-  $("play").setAttribute("aria-disabled", String(done && !playing));
+  $("step").setAttribute("aria-disabled", String(revealed >= run.records.length));
   $("play").textContent = playing ? "Pause" : "Play";
 }
 
@@ -663,7 +649,8 @@ function recompute({ rates: withRates = true } = {}) {
   showControls();
   writeUrl();
   run = simulate(state.eve, state.fraction, state.noise, true, SHOWN);
-  revealed = Math.min(revealed, run.records.length);
+  // Open on the finished run; Restart, Back, Play and Next replay it photon by photon.
+  revealed = run.records.length;
   drawPlayback();
   drawChain();
   drawCompare();
@@ -702,12 +689,10 @@ function wire() {
   $("seed").addEventListener("change", () => {
     const value = Math.floor(Number($("seed").value));
     state.seed = Number.isFinite(value) ? Math.min(4294967295, Math.max(0, value)) : 1;
-    revealed = 0;
     recompute();
   });
   $("reseed").addEventListener("click", () => {
     state.seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    revealed = 0;
     recompute();
   });
   $("play").addEventListener("click", () => {
@@ -716,7 +701,8 @@ function wire() {
       drawPlayback();
       return;
     }
-    if (revealed >= run.records.length) return;
+    // From the end, Play replays from the first photon.
+    if (revealed >= run.records.length) revealed = 0;
     playing = true;
     drawPlayback();
     playLoop();
@@ -731,14 +717,13 @@ function wire() {
     revealed = Math.max(0, revealed - 1);
     drawPlayback();
   });
-  $("all").addEventListener("click", () => {
+  $("restart").addEventListener("click", () => {
     pause();
-    revealed = run.records.length;
+    revealed = 0;
     drawPlayback();
   });
   addEventListener("hashchange", () => {
     readUrl();
-    revealed = 0;
     recompute();
   });
 }

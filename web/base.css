@@ -1,16 +1,11 @@
 /*
- * Shared base style for the small projects: the site's look, "Editorial". Identical in huffman,
- * quantum-key-exchange and fog-scheduling. Page-specific rules go in a separate file.
- *
- * Every colour, size, space, font and rule here is one of the site's tokens, from
- * c-editorial-tokens.css (copied unchanged from the website; the fonts it names and their
- * licences are in fonts/). The names on the left are this project's own, kept so the page files
- * and scripts need not change.
+ * Shared base style for the small projects. The tokens (colours, sizes, spaces, fonts, rules)
+ * come from the shared shell, varun-ui/shell/shell.css, linked before this file. The names on the
+ * left are this project's own, kept so the page files and scripts need not change.
  */
-@import url("./c-editorial-tokens.css");
 
 :root {
-  /* Page and ink; dark comes from the system scheme through the tokens. */
+  /* Page and ink, from the shell's tokens. */
   --bg: var(--site-color-bg);
   --surface: var(--site-color-bg);
   --ink: var(--site-color-fg);
@@ -62,7 +57,7 @@
 
   --radius: var(--site-radius-1);
   --radius-small: var(--site-radius-1);
-  /* Height of every button, select and text box. */
+  /* Height of every select and text box. */
   --control: 2.75rem;
   --page: calc(58rem + 2 * var(--site-gutter));
   --measure: var(--site-measure);
@@ -83,9 +78,6 @@ html {
 }
 
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
   margin: 0 auto;
   max-width: var(--page);
   padding: 0 var(--site-gutter) var(--space-6);
@@ -104,11 +96,6 @@ body {
 :focus-visible {
   outline: var(--site-focus-width) solid var(--focus);
   outline-offset: var(--site-focus-offset);
-}
-
-main {
-  /* Fills the window so the footer does not jump while a demo loads. */
-  flex: 1 0 auto;
 }
 
 main:focus {
@@ -148,11 +135,9 @@ h3 {
   top: var(--space-2);
 }
 
-/* Controls: one quiet style, an outline in the muted ink; the first action is the only fill. */
+/* Fields: one quiet style, an outline in the muted ink. Buttons are pixel keys (px-key pk-btn). */
 
 select,
-button,
-.file-button,
 input[type="text"],
 input[type="number"],
 input[type="search"],
@@ -184,59 +169,18 @@ select {
   text-overflow: ellipsis;
 }
 
-button,
-.file-button {
-  cursor: pointer;
-  text-align: center;
-  font-weight: var(--site-weight-normal);
-  user-select: none;
-}
-
 select:hover,
 input[type="text"]:hover,
 input[type="number"]:hover,
-input[type="search"]:hover,
-button:hover:not([aria-disabled="true"]),
-.file-button:hover {
+input[type="search"]:hover {
   border-color: var(--ink);
 }
 
-/* aria-disabled rather than disabled, so a button keeps focus when it runs out of work. */
-button[aria-disabled="true"],
-button.primary[aria-disabled="true"] {
+/* The shell's key covers :disabled; these pages use aria-disabled, so a key keeps focus. */
+.px-key[aria-disabled="true"] {
+  --k: var(--px-ground-2);
   color: var(--muted);
-  background: transparent;
-  border-color: var(--border);
   cursor: default;
-}
-
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-button.primary:hover:not([aria-disabled="true"]) {
-  border-color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: var(--site-underline-width);
-  text-underline-offset: var(--site-underline-offset);
-}
-
-/* A switched-on toggle: a heavier edge in the ink, not a fill. */
-button[aria-pressed="true"] {
-  border-color: var(--ink);
-  outline: var(--site-rule-heavy) solid var(--ink);
-  outline-offset: calc(-1 * var(--site-rule-heavy) - 1px);
-}
-
-button.quiet {
-  background: transparent;
-  color: var(--muted);
-}
-
-button.quiet:hover {
-  color: var(--ink);
 }
 
 input[type="range"] {
@@ -323,14 +267,16 @@ input[type="range"] {
 
 .legend li {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
 }
 
+/* Centred on the first line of its text, so it stays in line when the text wraps. */
 .swatch {
   flex: none;
   width: 0.75rem;
   height: 0.75rem;
+  margin-top: calc((1lh - 0.75rem) / 2);
   background: currentColor;
 }
 
