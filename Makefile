@@ -1,4 +1,4 @@
-.PHONY: dev build test check lint
+.PHONY: dev build test test-web check lint
 
 # Serves the demo page at http://localhost:8000.
 dev:
@@ -14,9 +14,14 @@ build:
 test:
 	cargo test --workspace
 
+# The demo page's JavaScript against the committed qkx.wasm (Node only, no packages).
+test-web:
+	node --test tests/web/*.test.mjs
+
 check:
 	cargo build --workspace
 	cargo test --workspace
+	node --test tests/web/*.test.mjs
 
 lint:
 	cargo fmt --all --check

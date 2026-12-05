@@ -1,4 +1,5 @@
 // Browser view: every number comes from qkx.wasm (the Rust library); this file only draws.
+import { simulate as exchange } from "./qkx.js";
 import { onThemeChange, palette } from "./theme.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,22 +23,10 @@ let playing = false;
 let flight = null;
 let colours;
 
-/** Runs one exchange in Rust and returns its JSON description. */
+/** One exchange in Rust, with the page's photon count and seed. */
 function simulate(eve, fraction, noise, enforce, shown) {
-  const { memory, qkx_run, qkx_free } = wasm;
-  const pointer = qkx_run(
-    state.photons,
-    noise / 100,
-    eve,
-    fraction / 100,
-    state.seed >>> 0,
-    enforce ? 1 : 0,
-    shown,
-  );
-  const length = new DataView(memory.buffer).getUint32(pointer, true);
-  const json = new TextDecoder().decode(new Uint8Array(memory.buffer, pointer + 4, length));
-  qkx_free(pointer, 4 + length);
-  return JSON.parse(json);
+  const { photons, seed } = state;
+  return exchange(wasm, { photons, seed, eve, fraction, noise, enforce, shown });
 }
 
 /** One photon's flags, unpacked. */
